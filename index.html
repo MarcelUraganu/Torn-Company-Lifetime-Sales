@@ -126,16 +126,25 @@ details summary { cursor: pointer; font-size: 0.88rem; color: var(--accent); fon
 .thresh-table { font-size: 0.82rem; }
 .thresh-table th, .thresh-table td { padding: 4px 6px; }
 .thresh-table tr.cleared td:last-child { color: var(--accent); font-weight: 600; }
+.thresh-table tr.star-10 td { border-top: 2px solid var(--line); background: var(--warn-soft); font-weight: 700; }
+.thresh-table tr.star-10 td:first-child { color: var(--warn); }
+.thresh-table tr.star-10.cleared td { background: var(--accent-soft); }
+.thresh-table tr.star-10.cleared td:first-child { color: var(--accent); }
 .thresh-table tr.next { background: var(--accent-soft); }
 .thresh-table tr.next td { font-weight: 600; color: var(--ink); }
 .thresh-table tr.next td:last-child { color: var(--accent); }
+.thresh-table tr.star-10.next td { background: var(--accent-soft); }
 .star-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
 .star-tile {
   background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
   display: grid; gap: 3px; align-content: start;
 }
+.star-tile.star-10 { border: 1.5px solid var(--warn); background: var(--warn-soft); }
+.star-tile.star-10 .st-top { color: var(--warn); }
+.star-tile.star-10 .st-val { font-size: 1.14rem; font-weight: 700; }
 .star-tile.cleared { border-color: var(--accent); background: var(--accent-soft); }
 .star-tile.next { border: 2px solid var(--accent); background: var(--panel); }
+.star-tile.star-10.next { background: var(--warn-soft); }
 .star-tile .st-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
 .star-tile .st-val { font-family: var(--font-num); font-size: 1.05rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .star-tile .st-sub { font-size: 0.75rem; color: var(--muted); }
@@ -145,8 +154,23 @@ details summary { cursor: pointer; font-size: 0.88rem; color: var(--accent); fon
 .all-table tbody tr:hover { background: var(--bg); }
 .all-table tbody tr.selected { background: var(--accent-soft); }
 .all-table tbody tr.selected td:first-child { font-weight: 600; color: var(--accent); }
-.all-table th.sort { cursor: pointer; user-select: none; }
-.all-table th.sort:hover { color: var(--ink); }
+.all-table th.col-10 { background: var(--warn-soft); color: var(--warn); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.all-table td.col-10 { background: var(--warn-soft); font-weight: 700; color: var(--ink); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.all-table tbody tr.selected td.col-10 { background: var(--accent-soft); color: var(--accent); }
+.tip-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.25em; height: 1.25em; margin-left: 4px; padding: 0; border-radius: 999px;
+  font-family: var(--font-body); font-size: 0.72rem; font-weight: 700; line-height: 1;
+  background: transparent; color: var(--muted); border: 1px solid var(--line);
+  vertical-align: middle; cursor: help;
+}
+.tip-btn:hover, .tip-btn:focus-visible { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.tooltip-box {
+  position: fixed; z-index: 999; max-width: 270px; padding: 8px 11px; border-radius: 8px;
+  background: var(--ink); color: var(--panel); font-family: var(--font-body); font-size: 0.78rem;
+  font-weight: 400; line-height: 1.4; text-transform: none; letter-spacing: 0; text-align: left;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); pointer-events: none;
+}
 .disclaimer { font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin: 0; }
 .result .big { font-family: var(--font-num); font-size: 2rem; font-weight: 600; line-height: 1.1; color: var(--accent); word-break: break-all; font-variant-numeric: tabular-nums; }
 .result .big.neg { color: var(--bad); }
@@ -314,7 +338,7 @@ a.go { font-weight: 500; white-space: nowrap; }
           </div>
           <div class="star-grid" id="tStarGrid"></div>
           <div class="row" style="justify-content:space-between">
-            <span class="hint" id="tWeeklyLine"></span>
+            <span class="hint"><span id="tWeeklyLine"></span><button type="button" class="tip-btn" aria-label="What does Est. 10★ weekly income line mean?" data-tip="Approximate weekly income needed to reach or hold 10★. Static snapshot estimate (not updated live) — shifts slightly each week.">?</button></span>
             <button type="button" class="ghost" id="tGoCalc">Calculate my lifetime sales →</button>
           </div>
         </section>
@@ -335,7 +359,7 @@ a.go { font-weight: 500; white-space: nowrap; }
             <table class="all-table">
               <thead>
                 <tr>
-                  <th>Company</th><th>2★</th><th>3★</th><th>4★</th><th>5★</th><th>6★</th><th>7★</th><th>8★</th><th>9★</th><th>10★</th><th>Est. 10★ wk</th>
+                  <th>Company</th><th>2★</th><th>3★</th><th>4★</th><th>5★</th><th>6★</th><th>7★</th><th>8★</th><th>9★</th><th class="col-10">10★</th><th>Est. 10★ wk<button type="button" class="tip-btn" aria-label="What does Est. 10★ wk mean?" data-tip="Approximate weekly income needed to reach or hold 10★. Static snapshot estimate (not updated live) — shifts slightly each week.">?</button></th>
                 </tr>
               </thead>
               <tbody id="tAllRows"></tbody>
@@ -879,8 +903,11 @@ a.go { font-weight: 500; white-space: nowrap; }
       var val = s === 1 ? 0 : th.stars[s - 2];
       var isCleared = prog && (s === 1 ? lifetime > 0 : lifetime >= val);
       var isNext = prog && prog.nextStar === s && !isCleared;
-      if (isNext) tr.className = "next";
-      else if (isCleared) tr.className = "cleared";
+      var cls = [];
+      if (s === 10) cls.push("star-10");
+      if (isNext) cls.push("next");
+      else if (isCleared) cls.push("cleared");
+      if (cls.length) tr.className = cls.join(" ");
 
       var tdS = document.createElement("td");
       tdS.textContent = s + "★" + (rating === s ? " (now)" : "");
@@ -931,7 +958,7 @@ a.go { font-weight: 500; white-space: nowrap; }
       var isCleared = prog && (s === 1 ? sales > 0 : sales >= val);
       var isNext = prog && prog.nextStar === s && !isCleared;
       var tile = document.createElement("div");
-      tile.className = "star-tile" + (isNext ? " next" : isCleared ? " cleared" : "");
+      tile.className = "star-tile" + (s === 10 ? " star-10" : "") + (isNext ? " next" : isCleared ? " cleared" : "");
 
       var top = document.createElement("div");
       top.className = "st-top";
@@ -988,15 +1015,16 @@ a.go { font-weight: 500; white-space: nowrap; }
       var tdName = document.createElement("td");
       tdName.textContent = item.name;
       tr.appendChild(tdName);
-      item.stars.forEach(function (v) {
+      item.stars.forEach(function (v, idx) {
         var td = document.createElement("td");
+        if (idx === 8) td.className = "col-10";
         td.textContent = fmtShort(v);
         td.title = fmt(v);
         tr.appendChild(td);
       });
       var tdW = document.createElement("td");
       tdW.textContent = fmtShort(item.w10);
-      tdW.title = fmt(item.w10) + "/wk";
+      tdW.title = fmt(item.w10) + "/wk — est. weekly income needed to reach or hold 10★";
       tr.appendChild(tdW);
       tr.addEventListener("click", function () {
         $("tType").value = item.name;
@@ -1024,6 +1052,57 @@ a.go { font-weight: 500; white-space: nowrap; }
     e.preventDefault();
     showTab("thresholds");
   });
+
+  // Floating tooltip (avoids clipping inside scrollable tables; works on hover, focus, and tap).
+  var tipBox = null;
+  var tipActive = null;
+  function hideTip() {
+    if (tipBox) { tipBox.remove(); tipBox = null; }
+    tipActive = null;
+  }
+  function showTip(el) {
+    var msg = el && el.getAttribute("data-tip");
+    if (!msg) return;
+    hideTip();
+    tipActive = el;
+    tipBox = document.createElement("div");
+    tipBox.className = "tooltip-box";
+    tipBox.setAttribute("role", "tooltip");
+    tipBox.textContent = msg;
+    document.body.appendChild(tipBox);
+    var r = el.getBoundingClientRect();
+    var bw = tipBox.offsetWidth;
+    var bh = tipBox.offsetHeight;
+    var left = Math.max(8, Math.min(window.innerWidth - bw - 8, r.left + r.width / 2 - bw / 2));
+    var top = r.top - bh - 8;
+    if (top < 8) top = r.bottom + 8;
+    tipBox.style.left = Math.round(left) + "px";
+    tipBox.style.top = Math.round(top) + "px";
+  }
+  document.addEventListener("mouseover", function (e) {
+    var t = e.target.closest && e.target.closest(".tip-btn");
+    if (t) showTip(t);
+  });
+  document.addEventListener("mouseout", function (e) {
+    if (tipActive && e.target.closest && e.target.closest(".tip-btn") === tipActive) hideTip();
+  });
+  document.addEventListener("focusin", function (e) {
+    var t = e.target.closest && e.target.closest(".tip-btn");
+    if (t) showTip(t);
+  });
+  document.addEventListener("focusout", function (e) {
+    if (tipActive && e.target === tipActive) hideTip();
+  });
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest(".tip-btn");
+    if (t) {
+      e.stopPropagation();
+      if (tipActive === t) hideTip(); else showTip(t);
+    } else if (tipActive) {
+      hideTip();
+    }
+  });
+  window.addEventListener("scroll", hideTip, true);
 
   // ---------- result ----------
   function render() {
