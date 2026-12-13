@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lifetime Sales Calculator</title>
+<title>Lifetime Sales &amp; Star Thresholds</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: ledger page. Two tabs (with key / without key) over numbered form sections on the left; result card pinned on the right; one column on phones. */
+/* Layout: ledger page. Three tabs (with key / without key / star thresholds) over numbered form sections on the left; result & threshold cards pinned on the right; one column on phones. */
 :root {
   --bg: #f3f4f1;
   --panel: #ffffff;
@@ -56,7 +56,7 @@ header p { margin: 0; color: var(--muted); max-width: 68ch; }
 }
 .modepick { display: grid; gap: 8px; }
 .tabs {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; max-width: 640px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; max-width: 820px;
   background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
 }
 .tab {
@@ -67,9 +67,11 @@ header p { margin: 0; color: var(--muted); max-width: 68ch; }
 .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
 .tab small { display: block; font-weight: 400; font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
 .tab[aria-selected="true"] small { color: var(--panel); opacity: 0.9; }
-.tab .tick { display: inline-block; width: 1.1em; }
-@media (max-width: 480px) { .tab { font-size: 0.88rem; padding: 10px 6px; } .tab small { font-size: 0.7rem; } }
+.tab .tick { display: inline-block; width: 1.2em; text-align: left; }
+@media (max-width: 560px) { .tabs { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .tab { font-size: 0.88rem; padding: 10px 8px; } .tab small { font-size: 0.72rem; } }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.grid.wide { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 .col { display: grid; gap: 18px; min-width: 0; }
 section.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 14px; min-width: 0; }
@@ -115,7 +117,37 @@ dl.found { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-
 dl.found dt { color: var(--muted); }
 dl.found dd { margin: 0; font-family: var(--font-num); font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
 details summary { cursor: pointer; font-size: 0.88rem; color: var(--accent); font-weight: 500; }
-.result { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+.result { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); display: grid; gap: 18px; }
+@media (max-height: 820px) { .result { position: static; } }
+.prog { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.prog-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.2s ease; }
+.thresh-summary { font-size: 0.86rem; display: grid; gap: 6px; }
+.thresh-summary strong { color: var(--ink); }
+.thresh-table { font-size: 0.82rem; }
+.thresh-table th, .thresh-table td { padding: 4px 6px; }
+.thresh-table tr.cleared td:last-child { color: var(--accent); font-weight: 600; }
+.thresh-table tr.next { background: var(--accent-soft); }
+.thresh-table tr.next td { font-weight: 600; color: var(--ink); }
+.thresh-table tr.next td:last-child { color: var(--accent); }
+.star-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.star-tile {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+  display: grid; gap: 3px; align-content: start;
+}
+.star-tile.cleared { border-color: var(--accent); background: var(--accent-soft); }
+.star-tile.next { border: 2px solid var(--accent); background: var(--panel); }
+.star-tile .st-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+.star-tile .st-val { font-family: var(--font-num); font-size: 1.05rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.star-tile .st-sub { font-size: 0.75rem; color: var(--muted); }
+.star-tile.cleared .st-top, .star-tile.cleared .st-sub { color: var(--accent); }
+.star-tile.next .st-top, .star-tile.next .st-sub { color: var(--accent); }
+.all-table tbody tr { cursor: pointer; }
+.all-table tbody tr:hover { background: var(--bg); }
+.all-table tbody tr.selected { background: var(--accent-soft); }
+.all-table tbody tr.selected td:first-child { font-weight: 600; color: var(--accent); }
+.all-table th.sort { cursor: pointer; user-select: none; }
+.all-table th.sort:hover { color: var(--ink); }
+.disclaimer { font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin: 0; }
 .result .big { font-family: var(--font-num); font-size: 2rem; font-weight: 600; line-height: 1.1; color: var(--accent); word-break: break-all; font-variant-numeric: tabular-nums; }
 .result .big.neg { color: var(--bad); }
 .result .big.empty { font-size: 1.15rem; color: var(--muted); }
@@ -136,19 +168,20 @@ a.go { font-weight: 500; white-space: nowrap; }
 <div class="wrap">
   <header>
     <h1>Lifetime Sales Calculator</h1>
-    <p>Works out how much a Torn company has sold over its whole life, from what it would pay out if sold back to the system.</p>
-    <div class="formula">Lifetime sales = (Sell price − 75% × Cost&nbsp;+&nbsp;upgrades − 75% × Stock − Vault) ÷ 5%</div>
+    <p>Works out how much a Torn company has sold over its whole life, and shows estimated lifetime sales thresholds for each star.</p>
+    <div class="formula" id="headerFormula">Lifetime sales = (Sell price − 75% × Cost&nbsp;+&nbsp;upgrades − 75% × Stock − Vault) ÷ 5%</div>
   </header>
 
   <div class="modepick">
-    <div class="eyebrow" id="modeLabel">Choose how to fill it in</div>
+    <div class="eyebrow" id="modeLabel">Choose a tool</div>
     <div class="tabs" role="tablist" aria-labelledby="modeLabel">
       <button type="button" class="tab" role="tab" id="tab-api" aria-controls="panel-api" aria-selected="true"><span class="tick" aria-hidden="true"></span>With an API key<small>A Limited key is enough</small></button>
       <button type="button" class="tab" role="tab" id="tab-manual" aria-controls="panel-manual" aria-selected="false"><span class="tick" aria-hidden="true"></span>Without a key<small>Type the numbers yourself</small></button>
+      <button type="button" class="tab" role="tab" id="tab-thresholds" aria-controls="panel-thresholds" aria-selected="false"><span class="tick" aria-hidden="true"></span>Star thresholds<small>Estimates for all 39 types</small></button>
     </div>
   </div>
 
-  <div class="grid">
+  <div class="grid" id="mainGrid">
     <div class="col">
 
       <!-- ===================== MANUAL MODE ===================== -->
@@ -263,9 +296,57 @@ a.go { font-weight: 500; white-space: nowrap; }
         </section>
 
       </div>
+
+      <!-- ===================== STAR THRESHOLDS MODE ===================== -->
+      <div class="col" id="panel-thresholds" role="tabpanel" aria-labelledby="tab-thresholds" hidden>
+        <p class="status warn"><strong>Estimates only.</strong> Actual star-up points vary slightly with company pace and shifting market averages. Clearing the lifetime sales threshold alone does not grant a star — your company must also meet that star's weekly income requirement.</p>
+
+        <section class="card" aria-labelledby="th-inspect">
+          <h2 id="th-inspect"><span class="step">LOOKUP</span>Estimated thresholds by company type</h2>
+          <div class="fields">
+            <label class="f">Company type <small>pick any of the 39 types</small><select id="tType"></select></label>
+            <label class="f">Your lifetime sales <small>optional · highlights progress</small><input type="text" class="num" id="tSales" inputmode="numeric" placeholder="0"></label>
+            <label class="f">Your weekly sales <small>optional · estimates weeks left</small><input type="text" class="num" id="tWeekly" inputmode="numeric" placeholder="0"></label>
+          </div>
+          <div class="thresh-summary" id="tSummary" hidden>
+            <div id="tSummaryText"></div>
+            <div class="prog" aria-hidden="true"><div class="prog-fill" id="tProgFill" style="width:0%"></div></div>
+          </div>
+          <div class="star-grid" id="tStarGrid"></div>
+          <div class="row" style="justify-content:space-between">
+            <span class="hint" id="tWeeklyLine"></span>
+            <button type="button" class="ghost" id="tGoCalc">Calculate my lifetime sales →</button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="th-all">
+          <h2 id="th-all"><span class="step">ALL 39 TYPES</span>Estimated lifetime sales to reach each star</h2>
+          <div class="fields">
+            <label class="f">Filter<input type="text" id="tSearch" placeholder="Search company types…"></label>
+            <label class="f">Sort by
+              <select id="tSort">
+                <option value="name">Company name (A–Z)</option>
+                <option value="t10desc">10★ estimate (high → low)</option>
+                <option value="t10asc">10★ estimate (low → high)</option>
+                <option value="w10desc">Est. 10★ weekly line (high → low)</option>
+              </select></label>
+          </div>
+          <div class="tablewrap">
+            <table class="all-table">
+              <thead>
+                <tr>
+                  <th>Company</th><th>2★</th><th>3★</th><th>4★</th><th>5★</th><th>6★</th><th>7★</th><th>8★</th><th>9★</th><th>10★</th><th>Est. 10★ wk</th>
+                </tr>
+              </thead>
+              <tbody id="tAllRows"></tbody>
+            </table>
+          </div>
+          <p class="disclaimer">1★ only requires positive sales. Click any row to inspect it above. All figures are community-calibrated estimates and subject to change as company markets shift.</p>
+        </section>
+      </div>
     </div>
 
-    <aside class="result">
+    <aside class="result" id="calcAside">
       <section class="card" aria-labelledby="h-result" aria-live="polite">
         <div class="eyebrow" id="h-result">Lifetime sales</div>
         <div class="big" id="lifetime">–</div>
@@ -283,6 +364,24 @@ a.go { font-weight: 500; white-space: nowrap; }
           <div class="line total"><span>= 5% of lifetime sales</span><span id="rCut"></span></div>
           <div class="line total"><span>÷ 5% = lifetime sales</span><span id="rLife"></span></div>
         </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-stars" id="rStarsCard" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+          <div class="eyebrow" id="h-stars">Estimated star thresholds</div>
+          <span class="pill" id="rStarsType"></span>
+        </div>
+        <div class="thresh-summary" id="rStarsSummary" hidden>
+          <div id="rStarsSummaryText"></div>
+          <div class="prog" aria-hidden="true"><div class="prog-fill" id="rStarsProg" style="width:0%"></div></div>
+        </div>
+        <div class="tablewrap">
+          <table class="thresh-table">
+            <thead><tr><th>Star</th><th>Est. sales</th><th>Status</th></tr></thead>
+            <tbody id="rStarsRows"></tbody>
+          </table>
+        </div>
+        <p class="disclaimer">Estimates only — actual promotion points vary with pace and market shifts, and you still need to clear each star's weekly income line. <a href="#thresholds" id="rBrowseAll">See all 39 types →</a></p>
       </section>
     </aside>
   </div>
@@ -333,6 +432,50 @@ a.go { font-weight: 500; white-space: nowrap; }
     "Flower Shop": null, "Pub": null
   };
 
+  // Estimated lifetime sales for 2*..10* and approximate 10* weekly income line, by company type.
+  var THRESHOLDS = {
+    "Adult Novelties": [[9500000, 20000000, 35000000, 58000000, 91000000, 140000000, 215000000, 325000000, 495000000], 14500000],
+    "Amusement Park": [[48000000, 97000000, 170000000, 275000000, 435000000, 670000000, 1000000000, 1550000000, 2350000000], 67000000],
+    "Candle Shop": [[6500000, 13000000, 23000000, 37000000, 58000000, 90000000, 135000000, 210000000, 315000000], 10500000],
+    "Car Dealership": [[30000000, 63000000, 110000000, 180000000, 285000000, 440000000, 670000000, 1000000000, 1550000000], 33000000],
+    "Clothing Store": [[11000000, 23000000, 40000000, 65000000, 100000000, 155000000, 240000000, 360000000, 545000000], 18000000],
+    "Cruise Line": [[62000000, 130000000, 225000000, 370000000, 580000000, 895000000, 1350000000, 2050000000, 3100000000], 89000000],
+    "Cyber Cafe": [[9500000, 19000000, 34000000, 55000000, 86000000, 135000000, 205000000, 310000000, 465000000], 12000000],
+    "Detective Agency": [[12500000, 25000000, 44000000, 72000000, 115000000, 175000000, 265000000, 400000000, 605000000], 19000000],
+    "Farm": [[10500000, 21000000, 37000000, 61000000, 96000000, 150000000, 225000000, 345000000, 520000000], 10000000],
+    "Firework Stand": [[2400000, 4900000, 8500000, 14000000, 22000000, 34000000, 52000000, 79000000, 120000000], 3000000],
+    "Fitness Center": [[21000000, 44000000, 77000000, 125000000, 200000000, 305000000, 465000000, 705000000, 1050000000], 32000000],
+    "Flower Shop": [[4700000, 9500000, 17000000, 27000000, 43000000, 67000000, 100000000, 155000000, 230000000], 6500000],
+    "Furniture Store": [[10500000, 21000000, 37000000, 60000000, 95000000, 145000000, 225000000, 340000000, 510000000], 17000000],
+    "Game Shop": [[18000000, 36000000, 63000000, 105000000, 160000000, 250000000, 380000000, 575000000, 870000000], 28000000],
+    "Gas Station": [[34000000, 71000000, 125000000, 205000000, 320000000, 490000000, 750000000, 1150000000, 1700000000], 45000000],
+    "Gents Strip Club": [[9500000, 20000000, 34000000, 56000000, 88000000, 135000000, 205000000, 310000000, 470000000], 17000000],
+    "Grocery Store": [[13500000, 28000000, 49000000, 79000000, 125000000, 190000000, 295000000, 445000000, 670000000], 21000000],
+    "Gun Shop": [[17000000, 35000000, 61000000, 100000000, 155000000, 240000000, 370000000, 560000000, 845000000], 16000000],
+    "Hair Salon": [[5000000, 10500000, 18500000, 30000000, 47000000, 73000000, 110000000, 170000000, 255000000], 8500000],
+    "Ladies Strip Club": [[8500000, 17500000, 31000000, 50000000, 78000000, 120000000, 185000000, 280000000, 420000000], 14000000],
+    "Law Firm": [[11500000, 24000000, 42000000, 68000000, 110000000, 165000000, 255000000, 385000000, 580000000], 17500000],
+    "Lingerie Store": [[15500000, 32000000, 56000000, 91000000, 145000000, 220000000, 335000000, 510000000, 770000000], 26000000],
+    "Logistics Management": [[270000000, 550000000, 960000000, 1550000000, 2450000000, 3800000000, 5800000000, 8750000000, 13200000000], 450000000],
+    "Meat Warehouse": [[15500000, 31000000, 55000000, 89000000, 140000000, 215000000, 330000000, 495000000, 750000000], 23000000],
+    "Mechanic Shop": [[8000000, 17000000, 30000000, 48000000, 76000000, 115000000, 180000000, 270000000, 405000000], 12500000],
+    "Mining Corporation": [[330000000, 675000000, 1200000000, 1950000000, 3050000000, 4700000000, 7150000000, 10800000000, 16300000000], 530000000],
+    "Music Store": [[17500000, 36000000, 63000000, 105000000, 160000000, 250000000, 380000000, 580000000, 870000000], 25000000],
+    "Nightclub": [[27000000, 55000000, 96000000, 155000000, 245000000, 380000000, 580000000, 875000000, 1300000000], 34000000],
+    "Oil Rig": [[590000000, 1200000000, 2100000000, 3400000000, 5350000000, 8250000000, 12500000000, 19000000000, 28600000000], 1050000000],
+    "Private Security Firm": [[170000000, 345000000, 600000000, 980000000, 1550000000, 2350000000, 3600000000, 5450000000, 8200000000], 300000000],
+    "Property Broker": [[6500000, 13000000, 23000000, 37000000, 59000000, 90000000, 140000000, 210000000, 315000000], 8500000],
+    "Pub": [[8500000, 18000000, 31000000, 51000000, 80000000, 125000000, 190000000, 285000000, 430000000], 13000000],
+    "Restaurant": [[7000000, 14000000, 24000000, 40000000, 62000000, 96000000, 145000000, 220000000, 335000000], 11000000],
+    "Software Corporation": [[13500000, 28000000, 49000000, 81000000, 125000000, 195000000, 300000000, 455000000, 685000000], 17000000],
+    "Sweet Shop": [[4500000, 9500000, 16500000, 27000000, 42000000, 65000000, 99000000, 150000000, 225000000], 6500000],
+    "Television Network": [[475000000, 970000000, 1700000000, 2750000000, 4350000000, 6700000000, 10200000000, 15400000000, 23300000000], 770000000],
+    "Theater": [[23000000, 47000000, 83000000, 135000000, 215000000, 330000000, 500000000, 760000000, 1150000000], 23000000],
+    "Toy Shop": [[13500000, 27000000, 48000000, 79000000, 125000000, 190000000, 290000000, 445000000, 670000000], 15500000],
+    "Zoo": [[68000000, 140000000, 245000000, 400000000, 635000000, 975000000, 1500000000, 2250000000, 3400000000], 75000000]
+  };
+  var TYPE_ALIASES = { "cruise line agency": "Cruise Line", "fireworks stand": "Firework Stand" };
+
   // ---------- helpers ----------
   function parseMoney(str) {
     var neg = /^\s*-/.test(String(str));
@@ -347,6 +490,33 @@ a.go { font-weight: 500; white-space: nowrap; }
     return (r < 0 ? "−$" : "$") + Math.abs(r).toLocaleString("en-US");
   }
   function fmtPlain(n) { return Math.round(n).toLocaleString("en-US"); }
+  function fmtShort(n) {
+    if (!isFinite(n)) return "–";
+    var sign = n < 0 ? "−$" : "$";
+    var a = Math.abs(n);
+    if (a >= 1e9) {
+      var b = a / 1e9;
+      return sign + (b >= 10 ? b.toFixed(1) : b.toFixed(2).replace(/0$/, "").replace(/\.$/, "")) + "B";
+    }
+    if (a >= 1e6) {
+      var m = a / 1e6;
+      return sign + (m >= 100 ? String(Math.round(m)) : (Math.abs(m - Math.round(m)) < 0.01 ? String(Math.round(m)) : m.toFixed(1))) + "M";
+    }
+    if (a >= 1e3) return sign + Math.round(a / 1e3) + "k";
+    return sign + Math.round(a).toLocaleString("en-US");
+  }
+  function canonicalType(name) {
+    if (!name) return "";
+    if (Object.prototype.hasOwnProperty.call(THRESHOLDS, name)) return name;
+    var low = String(name).trim().toLowerCase();
+    if (TYPE_ALIASES[low]) return TYPE_ALIASES[low];
+    for (var i = 0; i < TYPES.length; i++) if (TYPES[i][0].toLowerCase() === low) return TYPES[i][0];
+    return "";
+  }
+  function thresholdsFor(name) {
+    var key = canonicalType(name);
+    return key ? { name: key, stars: THRESHOLDS[key][0], w10: THRESHOLDS[key][1] } : null;
+  }
   function triangle(k) { return k * (k + 1) / 2; }
   function typeInfo(name) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i][0] === name) return TYPES[i]; return null; }
   function stockList(name) { return Object.prototype.hasOwnProperty.call(STOCK, name) ? STOCK[name] : []; }
@@ -370,22 +540,42 @@ a.go { font-weight: 500; white-space: nowrap; }
     var cut = i.sell - 0.75 * costTotal - 0.75 * i.stock - vaultDeduct;
     return { sizeCost: sizeCost, staffCost: staffCost, storageCost: storageCost, costTotal: costTotal, vaultDeduct: vaultDeduct, cut: cut, lifetime: cut / 0.05 };
   }
-  window.LSC = { compute: compute, parseMoney: parseMoney, sizeStepsFor: sizeStepsFor, sizeAt: sizeAt };
+  window.LSC = { compute: compute, parseMoney: parseMoney, sizeStepsFor: sizeStepsFor, sizeAt: sizeAt, thresholdsFor: thresholdsFor, fmtShort: fmtShort };
 
   // ---------- tabs ----------
   var activeTab = "manual";
-  function showTab(name) {
+  var lastCalcTab = "api";
+  var lastCalcLifetime = null;
+  var lastCalcType = "";
+  var lastCalcWeekly = null;
+  var tSalesTouched = false;
+  var tWeeklyTouched = false;
+
+  function showTab(name, opts) {
+    if (name !== "api" && name !== "manual" && name !== "thresholds") name = "api";
     activeTab = name;
-    ["manual", "api"].forEach(function (t) {
+    if (name === "api" || name === "manual") lastCalcTab = name;
+    ["api", "manual", "thresholds"].forEach(function (t) {
       $("tab-" + t).setAttribute("aria-selected", String(t === name));
       $("tab-" + t).querySelector(".tick").textContent = t === name ? "✓" : "";
       $("panel-" + t).hidden = t !== name;
     });
+    $("mainGrid").classList.toggle("wide", name === "thresholds");
+    $("calcAside").hidden = name === "thresholds";
+    $("headerFormula").hidden = name === "thresholds";
     try { localStorage.setItem(TAB_KEY, name); } catch (e) {}
-    render();
+    if (name === "thresholds") {
+      if (!(opts && opts.keepType) && lastCalcType && canonicalType(lastCalcType)) $("tType").value = canonicalType(lastCalcType);
+      if (!tSalesTouched && lastCalcLifetime !== null && lastCalcLifetime > 0) $("tSales").value = fmtPlain(lastCalcLifetime);
+      if (!tWeeklyTouched && lastCalcWeekly !== null && lastCalcWeekly > 0) $("tWeekly").value = fmtPlain(lastCalcWeekly);
+      renderThresholdsTab();
+    } else {
+      render();
+    }
   }
   $("tab-manual").addEventListener("click", function () { showTab("manual"); });
   $("tab-api").addEventListener("click", function () { showTab("api"); });
+  $("tab-thresholds").addEventListener("click", function () { showTab("thresholds"); });
 
   // ---------- manual mode ----------
   function fillTypeSelect() {
@@ -538,6 +728,8 @@ a.go { font-weight: 500; white-space: nowrap; }
 
       api = {
         name: p.name || "", typeName: p.type ? p.type.name : "",
+        rating: typeof p.rating === "number" ? p.rating : null,
+        weeklyIncome: p.income && typeof p.income.weekly === "number" ? p.income.weekly : (typeof p.weekly_income === "number" ? p.weekly_income : null),
         startup: t ? t.cost : (wiki ? wiki[1] : 0),
         defaultSize: t ? t.employees : (wiki ? wiki[2] : 0),
         capacity: p.employees && typeof p.employees.capacity === "number" ? p.employees.capacity : null,
@@ -559,6 +751,8 @@ a.go { font-weight: 500; white-space: nowrap; }
       $("aFound").textContent = "";
       addFound("Company", api.name || "–", !!api.name);
       addFound("Type", api.typeName || "–", !!api.typeName);
+      if (api.rating !== null) addFound("Current rating", api.rating + "★", true);
+      if (api.weeklyIncome !== null) addFound("Weekly income", fmt(api.weeklyIncome), true);
       addFound("Startup cost", api.startup ? fmt(api.startup) : "–", api.startupFromApi);
       var ss = api.capacity !== null ? sizeStepsFor(api.defaultSize, api.capacity) : null;
       addFound("Size", api.capacity !== null ? api.capacity + " employees (" + ss.steps + " of 6 upgrades)" : "–", api.capacity !== null);
@@ -631,15 +825,220 @@ a.go { font-weight: 500; white-space: nowrap; }
   $("apiKey").addEventListener("keydown", function (e) { if (e.key === "Enter") load(); });
   $("rememberKey").addEventListener("change", function () { try { if (!this.checked) localStorage.removeItem(STORE_KEY); } catch (e) {} });
 
+  // ---------- star threshold progress & lookup ----------
+  function starProgress(th, lifetime, rating, weekly) {
+    // Returns { clearedMax, nextStar, nextTarget, remaining, pct, weeks, summary }
+    var arr = th.stars; // index 0 = 2*, ..., index 8 = 10*
+    var clearedMax = 0;
+    if (lifetime > 0) clearedMax = 1;
+    for (var idx = 0; idx < arr.length; idx++) {
+      if (lifetime >= arr[idx]) clearedMax = idx + 2;
+    }
+    if (rating !== null && rating >= 10) {
+      return { clearedMax: clearedMax, nextStar: null, nextTarget: null, remaining: 0, pct: 100, weeks: null, summary: "Already 10★ — cleared all star sales thresholds." };
+    }
+    var targetStar = (rating !== null && rating >= 0 && rating < 10) ? Math.max(2, rating + 1) : (clearedMax < 10 ? Math.max(2, clearedMax + 1) : null);
+    if (targetStar === null) {
+      return { clearedMax: 10, nextStar: null, nextTarget: null, remaining: 0, pct: 100, weeks: null, summary: "Clears all estimated star thresholds through 10★." };
+    }
+    var targetVal = arr[targetStar - 2];
+    var prevVal = targetStar > 2 ? arr[targetStar - 3] : 0;
+    var rem = Math.max(0, targetVal - lifetime);
+    var pct = targetVal > prevVal ? Math.max(0, Math.min(100, (lifetime - prevVal) / (targetVal - prevVal) * 100)) : 100;
+    var weeks = (rem > 0 && weekly && weekly > 0) ? (rem / weekly) : null;
+    var wkTxt = weeks !== null ? " (~" + (weeks < 1 ? "<1 wk" : (weeks < 10 ? weeks.toFixed(1).replace(/\.0$/, "") : Math.round(weeks)) + " wks") + " at " + fmtShort(weekly) + "/wk)" : "";
+    var summary;
+    if (rem === 0) {
+      summary = "Cleared estimated " + targetStar + "★ threshold (" + fmtShort(targetVal) + ") — promotion depends on weekly income.";
+    } else if (rating !== null) {
+      summary = "Next: " + targetStar + "★ (est. " + fmtShort(targetVal) + ") · " + fmtShort(rem) + " left" + wkTxt;
+    } else {
+      summary = (clearedMax >= 2 ? "Clears up to " + clearedMax + "★ est. · " : "") + fmtShort(rem) + " to " + targetStar + "★ est. (" + fmtShort(targetVal) + ")" + wkTxt;
+    }
+    return { clearedMax: clearedMax, nextStar: targetStar, nextTarget: targetVal, remaining: rem, pct: pct, weeks: weeks, summary: summary };
+  }
+
+  function renderAsideStars(typeName, lifetime, hasLifetime, rating, weekly) {
+    var card = $("rStarsCard");
+    var th = thresholdsFor(typeName);
+    if (!th) { card.hidden = true; return; }
+    card.hidden = false;
+    $("rStarsType").textContent = th.name;
+
+    var prog = hasLifetime && lifetime >= 0 ? starProgress(th, lifetime, rating, weekly) : null;
+    $("rStarsSummary").hidden = !prog;
+    if (prog) {
+      $("rStarsSummaryText").textContent = prog.summary;
+      $("rStarsProg").style.width = prog.pct.toFixed(1) + "%";
+    }
+
+    var body = $("rStarsRows");
+    body.textContent = "";
+    for (var s = 1; s <= 10; s++) {
+      var tr = document.createElement("tr");
+      var val = s === 1 ? 0 : th.stars[s - 2];
+      var isCleared = prog && (s === 1 ? lifetime > 0 : lifetime >= val);
+      var isNext = prog && prog.nextStar === s && !isCleared;
+      if (isNext) tr.className = "next";
+      else if (isCleared) tr.className = "cleared";
+
+      var tdS = document.createElement("td");
+      tdS.textContent = s + "★" + (rating === s ? " (now)" : "");
+      var tdV = document.createElement("td");
+      tdV.textContent = s === 1 ? "Any sales" : fmtShort(val);
+      if (s > 1) tdV.title = fmt(val);
+      var tdSt = document.createElement("td");
+      if (!prog) tdSt.textContent = "–";
+      else if (isCleared) tdSt.textContent = "✓";
+      else if (isNext) tdSt.textContent = fmtShort(val - lifetime) + " left";
+      else tdSt.textContent = "–";
+
+      tr.appendChild(tdS); tr.appendChild(tdV); tr.appendChild(tdSt);
+      body.appendChild(tr);
+    }
+  }
+
+  function fillThresholdTypeSelect() {
+    var sel = $("tType");
+    sel.textContent = "";
+    TYPES.forEach(function (t) {
+      var o = document.createElement("option");
+      o.value = t[0]; o.textContent = t[0];
+      sel.appendChild(o);
+    });
+  }
+
+  function renderThresholdsTab() {
+    var name = $("tType").value || TYPES[0][0];
+    var th = thresholdsFor(name);
+    if (!th) return;
+    var sales = parseMoney($("tSales").value);
+    var weekly = parseMoney($("tWeekly").value);
+    var hasSales = $("tSales").value.trim() !== "" && sales >= 0;
+    var prog = hasSales ? starProgress(th, sales, null, weekly > 0 ? weekly : null) : null;
+
+    $("tSummary").hidden = !prog;
+    if (prog) {
+      $("tSummaryText").textContent = prog.summary;
+      $("tProgFill").style.width = prog.pct.toFixed(1) + "%";
+    }
+    $("tWeeklyLine").textContent = "Approx. 10★ weekly income line: " + fmtShort(th.w10) + "/wk (estimate)";
+
+    var grid = $("tStarGrid");
+    grid.textContent = "";
+    for (var s = 1; s <= 10; s++) {
+      var val = s === 1 ? 0 : th.stars[s - 2];
+      var isCleared = prog && (s === 1 ? sales > 0 : sales >= val);
+      var isNext = prog && prog.nextStar === s && !isCleared;
+      var tile = document.createElement("div");
+      tile.className = "star-tile" + (isNext ? " next" : isCleared ? " cleared" : "");
+
+      var top = document.createElement("div");
+      top.className = "st-top";
+      var stLbl = document.createElement("span"); stLbl.textContent = s + "★";
+      var stTag = document.createElement("span");
+      stTag.textContent = isNext ? "Next" : isCleared ? "✓ Cleared" : "";
+      top.appendChild(stLbl); top.appendChild(stTag);
+
+      var valEl = document.createElement("div");
+      valEl.className = "st-val";
+      valEl.textContent = s === 1 ? "Any sales" : fmtShort(val);
+      if (s > 1) valEl.title = fmt(val);
+
+      tile.appendChild(top);
+      tile.appendChild(valEl);
+
+      if (isNext) {
+        var rem = val - sales;
+        var sub = document.createElement("div");
+        sub.className = "st-sub";
+        var wks = weekly > 0 ? rem / weekly : null;
+        sub.textContent = fmtShort(rem) + " left" + (wks !== null ? " (~" + (wks < 1 ? "<1" : (wks < 10 ? wks.toFixed(1).replace(/\.0$/, "") : Math.round(wks))) + " wks)" : "");
+        tile.appendChild(sub);
+      }
+      grid.appendChild(tile);
+    }
+
+    renderAllTypesTable();
+  }
+
+  function renderAllTypesTable() {
+    var q = ($("tSearch").value || "").trim().toLowerCase();
+    var sort = $("tSort").value || "name";
+    var cur = $("tType").value;
+    var list = TYPES.map(function (t) {
+      var th = thresholdsFor(t[0]);
+      return { name: t[0], stars: th.stars, w10: th.w10 };
+    }).filter(function (item) {
+      return !q || item.name.toLowerCase().indexOf(q) >= 0;
+    });
+
+    list.sort(function (a, b) {
+      if (sort === "t10desc") return b.stars[8] - a.stars[8];
+      if (sort === "t10asc") return a.stars[8] - b.stars[8];
+      if (sort === "w10desc") return b.w10 - a.w10;
+      return a.name.localeCompare(b.name);
+    });
+
+    var body = $("tAllRows");
+    body.textContent = "";
+    list.forEach(function (item) {
+      var tr = document.createElement("tr");
+      if (item.name === cur) tr.className = "selected";
+      var tdName = document.createElement("td");
+      tdName.textContent = item.name;
+      tr.appendChild(tdName);
+      item.stars.forEach(function (v) {
+        var td = document.createElement("td");
+        td.textContent = fmtShort(v);
+        td.title = fmt(v);
+        tr.appendChild(td);
+      });
+      var tdW = document.createElement("td");
+      tdW.textContent = fmtShort(item.w10);
+      tdW.title = fmt(item.w10) + "/wk";
+      tr.appendChild(tdW);
+      tr.addEventListener("click", function () {
+        $("tType").value = item.name;
+        renderThresholdsTab();
+        $("th-inspect").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      body.appendChild(tr);
+    });
+  }
+
+  $("tType").addEventListener("change", renderThresholdsTab);
+  $("tSales").addEventListener("input", function () { tSalesTouched = true; renderThresholdsTab(); });
+  $("tWeekly").addEventListener("input", function () { tWeeklyTouched = true; renderThresholdsTab(); });
+  $("tSearch").addEventListener("input", renderAllTypesTable);
+  $("tSort").addEventListener("change", renderAllTypesTable);
+  $("tGoCalc").addEventListener("click", function () {
+    var picked = $("tType").value;
+    if (lastCalcTab === "manual" && picked && !$("mType").value) {
+      $("mType").value = picked;
+      onTypeChange(0);
+    }
+    showTab(lastCalcTab);
+  });
+  $("rBrowseAll").addEventListener("click", function (e) {
+    e.preventDefault();
+    showTab("thresholds");
+  });
+
   // ---------- result ----------
   function render() {
+    if (activeTab === "thresholds") { renderThresholdsTab(); return; }
     var i = activeTab === "api" ? apiInputs() : manualInputs();
+    var typeName = activeTab === "api" ? (api ? api.typeName : "") : $("mType").value;
+    var rating = activeTab === "api" && api ? api.rating : null;
+    var weekly = activeTab === "api" && api ? api.weeklyIncome : null;
     var ids = ["rSell", "rCost", "rStartup", "rSize", "rStaff", "rStorage", "rCostTotal", "rStock", "rVault", "rCut", "rLife"];
     var big = $("lifetime");
     if (!i) {
       big.textContent = activeTab === "api" ? "Load your company first" : "Select a company"; big.className = "big empty";
       ids.forEach(function (id) { $(id).textContent = "–"; });
       $("calcWarn").hidden = true;
+      renderAsideStars(typeName, 0, false, rating, weekly);
       return;
     }
     var r = compute(i);
@@ -665,14 +1064,26 @@ a.go { font-weight: 500; white-space: nowrap; }
     $("calcWarn").hidden = !warns.length;
     $("calcWarn").textContent = warns.join(" ");
 
+    if (typeName) lastCalcType = typeName;
+    if (!noSell && r.lifetime >= 0) lastCalcLifetime = r.lifetime;
+    if (weekly !== null && weekly > 0) lastCalcWeekly = weekly;
+    renderAsideStars(typeName, r.lifetime, !noSell && r.lifetime >= 0, rating, weekly);
   }
 
   // Re-render on any edit in either panel.
-  document.addEventListener("input", function (e) { if (e.target.id !== "apiKey" && e.target.id !== "mType") { if (e.target.closest("#panel-manual")) hideExample(); render(); } });
-  document.addEventListener("change", function (e) { if (e.target.id !== "rememberKey" && e.target.id !== "mType") { if (e.target.closest("#panel-manual")) hideExample(); render(); } });
+  document.addEventListener("input", function (e) {
+    if (e.target.closest("#panel-thresholds")) return;
+    if (e.target.id !== "apiKey" && e.target.id !== "mType") { if (e.target.closest("#panel-manual")) hideExample(); render(); }
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target.closest("#panel-thresholds")) return;
+    if (e.target.id !== "rememberKey" && e.target.id !== "mType") { if (e.target.closest("#panel-manual")) hideExample(); render(); }
+  });
 
   // ---------- start: no company picked, nothing filled in ----------
   fillTypeSelect();
+  fillThresholdTypeSelect();
+  $("tType").value = "Adult Novelties";
   $("mType").value = "";
   onTypeChange(0);
   $("mStaff").value = "0";
@@ -681,8 +1092,26 @@ a.go { font-weight: 500; white-space: nowrap; }
   $("mVault").value = "";
   try { var saved = localStorage.getItem(STORE_KEY); if (saved) { $("apiKey").value = saved; $("rememberKey").checked = true; } } catch (e) {}
   var startTab = "api";
-  try { startTab = localStorage.getItem(TAB_KEY) === "manual" ? "manual" : "api"; } catch (e) {}
-  showTab(startTab);
+  try {
+    var savedTab = localStorage.getItem(TAB_KEY);
+    if (savedTab === "manual" || savedTab === "thresholds" || savedTab === "api") startTab = savedTab;
+  } catch (e) {}
+  function applyHash() {
+    var h = (location.hash || "").replace(/^#/, "");
+    if (!h) return false;
+    if (h.toLowerCase().indexOf("thresholds") === 0) {
+      var eq = h.indexOf("=");
+      if (eq >= 0) {
+        var wanted = canonicalType(decodeURIComponent(h.slice(eq + 1).replace(/\+/g, " ")));
+        if (wanted) $("tType").value = wanted;
+      }
+      showTab("thresholds", { keepType: eq >= 0 });
+      return true;
+    }
+    return false;
+  }
+  window.addEventListener("hashchange", applyHash);
+  if (!applyHash()) showTab(startTab);
 })();
 </script>
 </body>
