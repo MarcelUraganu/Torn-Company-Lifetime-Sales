@@ -34,6 +34,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
+html { scrollbar-gutter: stable; overflow-y: scroll; }  /* keeps the page from shifting sideways when a tab is shorter */
 body {
   background: var(--bg); color: var(--ink); font: 14px/1.5 var(--font-body);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -45,6 +46,7 @@ body {
 header h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; letter-spacing: -0.01em; }
 header p { margin: 0; color: var(--muted); max-width: 68ch; }
 .formula {
+  margin-top: 0 !important;
   font-family: var(--font-num); font-size: 0.85rem; background: var(--panel); border: 1px solid var(--line);
   border-radius: 8px; padding: 10px 14px; overflow-x: auto; white-space: nowrap; margin-top: 14px;
 }
@@ -135,7 +137,14 @@ details summary { cursor: pointer; font-size: 0.88rem; color: var(--accent); fon
 .thresh-table tr.next td { font-weight: 600; color: var(--ink); }
 .thresh-table tr.next td:last-child { color: var(--accent); }
 .thresh-table tr.star-10.next td { background: var(--accent-soft); }
-.star-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.star-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 760px) { .star-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.star-grid .star-tile { padding: 8px 8px; }
+.star-grid .star-tile .st-val { font-size: 0.92rem; }
+.star-grid .star-tile.star-10 .st-val { font-size: 0.98rem; }
+.calc-link { display: grid; gap: 4px; font-size: 0.82rem; font-weight: 500; align-content: start; }
+.calc-link small { color: var(--muted); font-weight: 400; }
+.calc-link button { justify-self: start; padding: 7px 12px; }
 .star-tile {
   background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
   display: grid; gap: 3px; align-content: start;
@@ -194,7 +203,6 @@ a.go { font-weight: 500; white-space: nowrap; }
   <header>
     <h1>Lifetime Sales &amp; Star Thresholds</h1>
     <p>Works out how much a Torn company has sold over its whole life, and shows estimated lifetime sales thresholds for each star.</p>
-    <div class="formula" id="headerFormula">Lifetime sales = (Sell price − 75% × Cost&nbsp;+&nbsp;upgrades − 75% × Stock − Vault) ÷ 5%</div>
   </header>
 
   <div class="modepick">
@@ -214,6 +222,7 @@ a.go { font-weight: 500; white-space: nowrap; }
         <button type="button" role="radio" id="sub-api" aria-checked="true">With an API key<small>A Limited key is enough</small></button>
         <button type="button" role="radio" id="sub-manual" aria-checked="false">Manual<small>Type the numbers yourself</small></button>
       </div>
+      <div class="formula" id="headerFormula">Lifetime sales = (Sell price − 75% × Cost&nbsp;+&nbsp;upgrades − 75% × Stock − Vault) ÷ 5%</div>
 
       <!-- ===================== MANUAL MODE ===================== -->
       <div class="col" id="panel-manual">
@@ -338,8 +347,9 @@ a.go { font-weight: 500; white-space: nowrap; }
           <h2 id="th-inspect"><span class="step">LOOKUP</span>Estimated thresholds by company type</h2>
           <div class="fields">
             <label class="f">Company type <small>pick any of the 39 types</small><select id="tType"></select></label>
-            <label class="f">Your lifetime sales <small>optional · highlights progress</small><input type="text" class="num" id="tSales" inputmode="numeric" placeholder="0"></label>
-            <label class="f">Your weekly sales <small>optional · estimates weeks left</small><input type="text" class="num" id="tWeekly" inputmode="numeric" placeholder="0"></label>
+            <div class="f calc-link"><span>Your company's lifetime sales</span><small>work it out, then come back to see your progress</small><button type="button" class="ghost" id="tGoCalc">Calculate my lifetime sales →</button></div>
+            <label class="f" hidden>Your lifetime sales <small>optional · highlights progress</small><input type="text" class="num" id="tSales" inputmode="numeric" placeholder="0"></label>
+            <label class="f" hidden>Your weekly sales <small>optional · estimates weeks left</small><input type="text" class="num" id="tWeekly" inputmode="numeric" placeholder="0"></label>
           </div>
           <div class="thresh-summary" id="tSummary" hidden>
             <div id="tSummaryText"></div>
@@ -348,7 +358,6 @@ a.go { font-weight: 500; white-space: nowrap; }
           <div class="star-grid" id="tStarGrid"></div>
           <div class="row" style="justify-content:space-between">
             <span class="hint"><span id="tWeeklyLine"></span><button type="button" class="tip-btn" aria-label="What does Est. 10★ weekly income line mean?" data-tip="Approximate weekly income needed to reach or hold 10★. Static snapshot estimate (not updated live) — shifts slightly each week.">?</button></span>
-            <button type="button" class="ghost" id="tGoCalc">Calculate my lifetime sales →</button>
           </div>
         </section>
 
@@ -983,7 +992,7 @@ a.go { font-weight: 500; white-space: nowrap; }
 
       var valEl = document.createElement("div");
       valEl.className = "st-val";
-      valEl.textContent = s === 1 ? "Any sales" : fmtShort(val);
+      valEl.textContent = s === 1 ? "> $0" : fmtShort(val);
       if (s > 1) valEl.title = fmt(val);
 
       tile.appendChild(top);
