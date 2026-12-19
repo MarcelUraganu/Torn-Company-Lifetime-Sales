@@ -4,44 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lifetime Sales &amp; Star Thresholds</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: ledger page. Three tabs (with key / without key / star thresholds) over numbered form sections on the left; result & threshold cards pinned on the right; one column on phones. */
+/* Layout: ledger page. Two tabs (star thresholds / calculator with an API-or-manual switch) over numbered form sections on the left; result & threshold cards pinned on the right; one column on phones. */
 :root {
-  --bg: #f3f4f1;
-  --panel: #ffffff;
-  --ink: #1d2320;
-  --muted: #5d6762;
-  --line: #d9ddd8;
-  --accent: #1f6b5c;
-  --accent-soft: #e2efeb;
-  --warn: #9a5b00;
-  --warn-soft: #fbf0dc;
-  --bad: #a23a2e;
-  --bad-soft: #f8e4e1;
-  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  /* Torn-style palette: grey page, white panels under dark header bars, Torn link blue, gold for stars, green for money. */
+  --bg: #f2f2f2; --panel: #ffffff; --ink: #333333; --muted: #777777; --line: #dddddd;
+  --accent: #0a6fb5; --accent-soft: #e5f0f8;
+  --bar-1: #666666; --bar-2: #3c3c3c; --bar-ink: #ffffff;
+  --gold: #a66d00; --gold-soft: #fdf3dc; --warn: #a66d00; --warn-soft: #fdf3dc;
+  --bad: #b33a2b; --bad-soft: #f9e3e0; --good: #5b8a00;
+  --font-body: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --font-num: Consolas, "SFMono-Regular", ui-monospace, Menlo, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #141917; --panel: #1c2320; --ink: #e6ebe8; --muted: #9aa6a0; --line: #2f3834;
-    --accent: #5cc0a7; --accent-soft: #1d3530; --warn: #e5a948; --warn-soft: #3a2e17;
-    --bad: #ee8576; --bad-soft: #3d221e; color-scheme: dark;
+    --bg: #191919; --panel: #262626; --ink: #dddddd; --muted: #999999; --line: #3d3d3d;
+    --accent: #74b7e8; --accent-soft: #1f3140; --bar-1: #4a4a4a; --bar-2: #2b2b2b; --bar-ink: #ffffff;
+    --gold: #e8b04b; --gold-soft: #3a2f18; --warn: #e8b04b; --warn-soft: #3a2f18;
+    --bad: #ef8a7b; --bad-soft: #3d221e; --good: #9cc94a; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #141917; --panel: #1c2320; --ink: #e6ebe8; --muted: #9aa6a0; --line: #2f3834;
-  --accent: #5cc0a7; --accent-soft: #1d3530; --warn: #e5a948; --warn-soft: #3a2e17;
-  --bad: #ee8576; --bad-soft: #3d221e; color-scheme: dark;
+    --bg: #191919; --panel: #262626; --ink: #dddddd; --muted: #999999; --line: #3d3d3d;
+    --accent: #74b7e8; --accent-soft: #1f3140; --bar-1: #4a4a4a; --bar-2: #2b2b2b; --bar-ink: #ffffff;
+    --gold: #e8b04b; --gold-soft: #3a2f18; --warn: #e8b04b; --warn-soft: #3a2f18;
+    --bad: #ef8a7b; --bad-soft: #3d221e; --good: #9cc94a; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
 body {
-  background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body);
+  background: var(--bg); color: var(--ink); font: 14px/1.5 var(--font-body);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 28px 48px;
@@ -56,17 +50,23 @@ header p { margin: 0; color: var(--muted); max-width: 68ch; }
 }
 .modepick { display: grid; gap: 8px; }
 .tabs {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; max-width: 820px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 5px; max-width: 620px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 5px;
 }
+.seg { display: grid; grid-template-columns: repeat(2, 1fr); max-width: 520px; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: var(--panel); }
+.seg button { font: inherit; font-weight: 600; font-size: 0.9rem; line-height: 1.25; padding: 9px 10px; border: 0; border-radius: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button small { display: block; font-weight: 400; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+.seg button[aria-checked="true"] { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+.seg button:hover:not([aria-checked="true"]) { background: var(--bg); }
 .tab {
   font: inherit; font-weight: 600; font-size: 0.95rem; line-height: 1.25; padding: 12px 10px; cursor: pointer;
-  background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; text-align: center; min-width: 0;
+  background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; text-align: center; min-width: 0;
 }
-.tab:hover { background: var(--accent-soft); }
-.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.tab:hover { background: var(--bg); }
+.tab[aria-selected="true"] { background: linear-gradient(var(--bar-1), var(--bar-2)); border-color: var(--bar-2); color: var(--bar-ink); }
 .tab small { display: block; font-weight: 400; font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
-.tab[aria-selected="true"] small { color: var(--panel); opacity: 0.9; }
+.tab[aria-selected="true"] small { color: var(--bar-ink); opacity: 0.8; }
 .tab .tick { display: inline-block; width: 1.2em; text-align: left; }
 @media (max-width: 560px) { .tabs { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .tab { font-size: 0.88rem; padding: 10px 8px; } .tab small { font-size: 0.72rem; } }
@@ -74,16 +74,17 @@ header p { margin: 0; color: var(--muted); max-width: 68ch; }
 .grid.wide { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 .col { display: grid; gap: 18px; min-width: 0; }
-section.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 14px; min-width: 0; }
-.card h2 { font-size: 1rem; margin: 0; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-.step { font-family: var(--font-num); font-size: 0.75rem; color: var(--accent); letter-spacing: 0.06em; }
+section.card { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 16px 18px; display: grid; gap: 14px; min-width: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+.card h2 { font-size: 0.95rem; margin: -16px -18px 0; padding: 8px 14px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+  background: linear-gradient(var(--bar-1), var(--bar-2)); color: var(--bar-ink); border-radius: 4px 4px 0 0; text-shadow: 0 1px 0 rgba(0,0,0,0.4); }
+.step { font-family: var(--font-num); font-size: 0.72rem; color: #f0c46a; letter-spacing: 0.06em; }
 .hint { color: var(--muted); font-size: 0.85rem; margin: 0; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 16px; }
 label.f { display: grid; gap: 4px; font-size: 0.82rem; font-weight: 500; align-content: start; }
 label.f small { color: var(--muted); font-weight: 400; }
 input[type="text"], input[type="password"], select {
   font: inherit; font-size: 0.95rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
-  border-radius: 6px; padding: 8px 10px; width: 100%; min-width: 0;
+  border-radius: 3px; padding: 7px 9px; width: 100%; min-width: 0;
 }
 input.num { font-family: var(--font-num); text-align: right; font-variant-numeric: tabular-nums; }
 input.need { border-color: var(--warn); }
@@ -91,10 +92,10 @@ input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-v
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .check { display: flex; gap: 8px; align-items: center; font-size: 0.88rem; }
 button {
-  font: inherit; font-weight: 600; font-size: 0.9rem; border-radius: 6px; padding: 8px 14px; cursor: pointer;
-  border: 1px solid var(--accent); background: var(--accent); color: var(--panel);
+  font: inherit; font-weight: 600; font-size: 0.9rem; border-radius: 3px; padding: 8px 14px; cursor: pointer;
+  border: 1px solid var(--bar-2); background: linear-gradient(var(--bar-1), var(--bar-2)); color: var(--bar-ink);
 }
-button.ghost { background: transparent; color: var(--accent); }
+button.ghost { background: transparent; color: var(--accent); border-color: var(--line); }
 button:disabled { opacity: 0.55; cursor: wait; }
 .status { font-size: 0.86rem; padding: 8px 12px; border-radius: 6px; margin: 0; }
 .status.ok { background: var(--accent-soft); color: var(--accent); }
@@ -172,7 +173,7 @@ details summary { cursor: pointer; font-size: 0.88rem; color: var(--accent); fon
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); pointer-events: none;
 }
 .disclaimer { font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin: 0; }
-.result .big { font-family: var(--font-num); font-size: 2rem; font-weight: 600; line-height: 1.1; color: var(--accent); word-break: break-all; font-variant-numeric: tabular-nums; }
+.result .big { font-family: var(--font-num); font-size: 2rem; font-weight: 600; line-height: 1.1; color: var(--good); word-break: break-all; font-variant-numeric: tabular-nums; }
 .result .big.neg { color: var(--bad); }
 .result .big.empty { font-size: 1.15rem; color: var(--muted); }
 .lines { display: grid; gap: 6px; font-size: 0.86rem; }
@@ -191,7 +192,7 @@ a.go { font-weight: 500; white-space: nowrap; }
 <body>
 <div class="wrap">
   <header>
-    <h1>Lifetime Sales Calculator</h1>
+    <h1>Lifetime Sales &amp; Star Thresholds</h1>
     <p>Works out how much a Torn company has sold over its whole life, and shows estimated lifetime sales thresholds for each star.</p>
     <div class="formula" id="headerFormula">Lifetime sales = (Sell price − 75% × Cost&nbsp;+&nbsp;upgrades − 75% × Stock − Vault) ÷ 5%</div>
   </header>
@@ -199,17 +200,23 @@ a.go { font-weight: 500; white-space: nowrap; }
   <div class="modepick">
     <div class="eyebrow" id="modeLabel">Choose a tool</div>
     <div class="tabs" role="tablist" aria-labelledby="modeLabel">
-      <button type="button" class="tab" role="tab" id="tab-api" aria-controls="panel-api" aria-selected="true"><span class="tick" aria-hidden="true"></span>With an API key<small>A Limited key is enough</small></button>
-      <button type="button" class="tab" role="tab" id="tab-manual" aria-controls="panel-manual" aria-selected="false"><span class="tick" aria-hidden="true"></span>Without a key<small>Type the numbers yourself</small></button>
-      <button type="button" class="tab" role="tab" id="tab-thresholds" aria-controls="panel-thresholds" aria-selected="false"><span class="tick" aria-hidden="true"></span>Star thresholds<small>Estimates for all 39 types</small></button>
+      <button type="button" class="tab" role="tab" id="tab-thresholds" aria-controls="panel-thresholds" aria-selected="true">Star thresholds<small>Estimates for all 39 types</small></button>
+      <button type="button" class="tab" role="tab" id="tab-calc" aria-controls="panel-calc" aria-selected="false">Lifetime sales calculator<small>With an API key or by hand</small></button>
     </div>
   </div>
 
   <div class="grid" id="mainGrid">
     <div class="col">
 
+      <!-- ===================== CALCULATOR (API or manual) ===================== -->
+      <div class="col" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc" hidden>
+      <div class="seg" role="radiogroup" aria-label="How to calculate">
+        <button type="button" role="radio" id="sub-api" aria-checked="true">With an API key<small>A Limited key is enough</small></button>
+        <button type="button" role="radio" id="sub-manual" aria-checked="false">Manual<small>Type the numbers yourself</small></button>
+      </div>
+
       <!-- ===================== MANUAL MODE ===================== -->
-      <div class="col" id="panel-manual" role="tabpanel" aria-labelledby="tab-manual">
+      <div class="col" id="panel-manual">
 
         <section class="card" aria-labelledby="mh-company">
           <h2 id="mh-company"><span class="step">STEP 1</span>Company and upgrades</h2>
@@ -260,7 +267,7 @@ a.go { font-weight: 500; white-space: nowrap; }
       </div>
 
       <!-- ===================== API MODE ===================== -->
-      <div class="col" id="panel-api" role="tabpanel" aria-labelledby="tab-api" hidden>
+      <div class="col" id="panel-api" hidden>
         <section class="card" aria-labelledby="ah-key">
           <h2 id="ah-key"><span class="step">STEP 1</span>Load your company</h2>
           <p class="status ok"><strong>A standard Limited key is all you need.</strong> No Custom or Full Access key is required.
@@ -318,6 +325,8 @@ a.go { font-weight: 500; white-space: nowrap; }
           <p class="hint" id="aVaultNote" hidden></p>
           <p class="status ok" id="aValueNote" hidden></p>
         </section>
+
+      </div>
 
       </div>
 
@@ -458,45 +467,45 @@ a.go { font-weight: 500; white-space: nowrap; }
 
   // Estimated lifetime sales for 2*..10* and approximate 10* weekly income line, by company type.
   var THRESHOLDS = {
-    "Adult Novelties": [[9500000, 20000000, 35000000, 58000000, 91000000, 140000000, 215000000, 325000000, 495000000], 14500000],
-    "Amusement Park": [[48000000, 97000000, 170000000, 275000000, 435000000, 670000000, 1000000000, 1550000000, 2350000000], 67000000],
-    "Candle Shop": [[6500000, 13000000, 23000000, 37000000, 58000000, 90000000, 135000000, 210000000, 315000000], 10500000],
-    "Car Dealership": [[30000000, 63000000, 110000000, 180000000, 285000000, 440000000, 670000000, 1000000000, 1550000000], 33000000],
-    "Clothing Store": [[11000000, 23000000, 40000000, 65000000, 100000000, 155000000, 240000000, 360000000, 545000000], 18000000],
-    "Cruise Line": [[62000000, 130000000, 225000000, 370000000, 580000000, 895000000, 1350000000, 2050000000, 3100000000], 89000000],
-    "Cyber Cafe": [[9500000, 19000000, 34000000, 55000000, 86000000, 135000000, 205000000, 310000000, 465000000], 12000000],
-    "Detective Agency": [[12500000, 25000000, 44000000, 72000000, 115000000, 175000000, 265000000, 400000000, 605000000], 19000000],
-    "Farm": [[10500000, 21000000, 37000000, 61000000, 96000000, 150000000, 225000000, 345000000, 520000000], 10000000],
-    "Firework Stand": [[2400000, 4900000, 8500000, 14000000, 22000000, 34000000, 52000000, 79000000, 120000000], 3000000],
-    "Fitness Center": [[21000000, 44000000, 77000000, 125000000, 200000000, 305000000, 465000000, 705000000, 1050000000], 32000000],
-    "Flower Shop": [[4700000, 9500000, 17000000, 27000000, 43000000, 67000000, 100000000, 155000000, 230000000], 6500000],
-    "Furniture Store": [[10500000, 21000000, 37000000, 60000000, 95000000, 145000000, 225000000, 340000000, 510000000], 17000000],
-    "Game Shop": [[18000000, 36000000, 63000000, 105000000, 160000000, 250000000, 380000000, 575000000, 870000000], 28000000],
-    "Gas Station": [[34000000, 71000000, 125000000, 205000000, 320000000, 490000000, 750000000, 1150000000, 1700000000], 45000000],
-    "Gents Strip Club": [[9500000, 20000000, 34000000, 56000000, 88000000, 135000000, 205000000, 310000000, 470000000], 17000000],
-    "Grocery Store": [[13500000, 28000000, 49000000, 79000000, 125000000, 190000000, 295000000, 445000000, 670000000], 21000000],
-    "Gun Shop": [[17000000, 35000000, 61000000, 100000000, 155000000, 240000000, 370000000, 560000000, 845000000], 16000000],
-    "Hair Salon": [[5000000, 10500000, 18500000, 30000000, 47000000, 73000000, 110000000, 170000000, 255000000], 8500000],
-    "Ladies Strip Club": [[8500000, 17500000, 31000000, 50000000, 78000000, 120000000, 185000000, 280000000, 420000000], 14000000],
-    "Law Firm": [[11500000, 24000000, 42000000, 68000000, 110000000, 165000000, 255000000, 385000000, 580000000], 17500000],
-    "Lingerie Store": [[15500000, 32000000, 56000000, 91000000, 145000000, 220000000, 335000000, 510000000, 770000000], 26000000],
-    "Logistics Management": [[270000000, 550000000, 960000000, 1550000000, 2450000000, 3800000000, 5800000000, 8750000000, 13200000000], 450000000],
-    "Meat Warehouse": [[15500000, 31000000, 55000000, 89000000, 140000000, 215000000, 330000000, 495000000, 750000000], 23000000],
-    "Mechanic Shop": [[8000000, 17000000, 30000000, 48000000, 76000000, 115000000, 180000000, 270000000, 405000000], 12500000],
-    "Mining Corporation": [[330000000, 675000000, 1200000000, 1950000000, 3050000000, 4700000000, 7150000000, 10800000000, 16300000000], 530000000],
-    "Music Store": [[17500000, 36000000, 63000000, 105000000, 160000000, 250000000, 380000000, 580000000, 870000000], 25000000],
-    "Nightclub": [[27000000, 55000000, 96000000, 155000000, 245000000, 380000000, 580000000, 875000000, 1300000000], 34000000],
-    "Oil Rig": [[590000000, 1200000000, 2100000000, 3400000000, 5350000000, 8250000000, 12500000000, 19000000000, 28600000000], 1050000000],
-    "Private Security Firm": [[170000000, 345000000, 600000000, 980000000, 1550000000, 2350000000, 3600000000, 5450000000, 8200000000], 300000000],
-    "Property Broker": [[6500000, 13000000, 23000000, 37000000, 59000000, 90000000, 140000000, 210000000, 315000000], 8500000],
-    "Pub": [[8500000, 18000000, 31000000, 51000000, 80000000, 125000000, 190000000, 285000000, 430000000], 13000000],
-    "Restaurant": [[7000000, 14000000, 24000000, 40000000, 62000000, 96000000, 145000000, 220000000, 335000000], 11000000],
-    "Software Corporation": [[13500000, 28000000, 49000000, 81000000, 125000000, 195000000, 300000000, 455000000, 685000000], 17000000],
-    "Sweet Shop": [[4500000, 9500000, 16500000, 27000000, 42000000, 65000000, 99000000, 150000000, 225000000], 6500000],
-    "Television Network": [[475000000, 970000000, 1700000000, 2750000000, 4350000000, 6700000000, 10200000000, 15400000000, 23300000000], 770000000],
-    "Theater": [[23000000, 47000000, 83000000, 135000000, 215000000, 330000000, 500000000, 760000000, 1150000000], 23000000],
-    "Toy Shop": [[13500000, 27000000, 48000000, 79000000, 125000000, 190000000, 290000000, 445000000, 670000000], 15500000],
-    "Zoo": [[68000000, 140000000, 245000000, 400000000, 635000000, 975000000, 1500000000, 2250000000, 3400000000], 75000000]
+    "Adult Novelties": [[6770000, 16900000, 32200000, 55000000, 89300000, 141000000, 218000000, 333000000, 507000000], 14500000],
+    "Amusement Park": [[31400000, 78500000, 149000000, 255000000, 414000000, 652000000, 1010000000, 1550000000, 2350000000], 67000000],
+    "Candle Shop": [[4210000, 10500000, 20000000, 34200000, 55500000, 87400000, 135000000, 207000000, 315000000], 10500000],
+    "Car Dealership": [[20700000, 51700000, 98300000, 168000000, 273000000, 430000000, 666000000, 1020000000, 1550000000], 33000000],
+    "Clothing Store": [[7280000, 18200000, 34600000, 59100000, 96000000, 151000000, 234000000, 358000000, 545000000], 18000000],
+    "Cruise Line": [[41400000, 103000000, 197000000, 336000000, 546000000, 860000000, 1330000000, 2040000000, 3100000000], 89000000],
+    "Cyber Cafe": [[6210000, 15500000, 29500000, 50500000, 81900000, 129000000, 200000000, 306000000, 465000000], 12000000],
+    "Detective Agency": [[8080000, 20200000, 38400000, 65600000, 107000000, 168000000, 260000000, 398000000, 605000000], 19000000],
+    "Farm": [[6940000, 17400000, 33000000, 56400000, 91600000, 144000000, 223000000, 342000000, 520000000], 10000000],
+    "Firework Stand": [[1600000, 4010000, 7610000, 13000000, 21100000, 33300000, 51600000, 78900000, 120000000], 3000000],
+    "Fitness Center": [[14000000, 35100000, 66600000, 114000000, 185000000, 291000000, 451000000, 691000000, 1050000000], 32000000],
+    "Flower Shop": [[3070000, 7680000, 14600000, 25000000, 40500000, 63800000, 98800000, 151000000, 230000000], 6500000],
+    "Furniture Store": [[6810000, 17000000, 32300000, 55300000, 89800000, 142000000, 219000000, 335000000, 510000000], 17000000],
+    "Game Shop": [[11600000, 29000000, 55200000, 94400000, 153000000, 241000000, 374000000, 572000000, 870000000], 28000000],
+    "Gas Station": [[22700000, 56800000, 108000000, 184000000, 299000000, 472000000, 730000000, 1120000000, 1700000000], 45000000],
+    "Gents Strip Club": [[6280000, 15700000, 29800000, 51000000, 82800000, 130000000, 202000000, 309000000, 470000000], 17000000],
+    "Grocery Store": [[8950000, 22400000, 42500000, 72700000, 118000000, 186000000, 288000000, 441000000, 670000000], 21000000],
+    "Gun Shop": [[11300000, 28200000, 53600000, 91700000, 149000000, 234000000, 363000000, 556000000, 845000000], 16000000],
+    "Hair Salon": [[3410000, 8510000, 16200000, 27700000, 44900000, 70800000, 110000000, 168000000, 255000000], 8500000],
+    "Ladies Strip Club": [[5610000, 14000000, 26600000, 45600000, 74000000, 117000000, 180000000, 276000000, 420000000], 14000000],
+    "Law Firm": [[7750000, 19400000, 36800000, 62900000, 102000000, 161000000, 249000000, 382000000, 580000000], 17500000],
+    "Lingerie Store": [[10300000, 25700000, 48800000, 83500000, 136000000, 214000000, 331000000, 506000000, 770000000], 26000000],
+    "Logistics Management": [[176000000, 441000000, 837000000, 1430000000, 2320000000, 3660000000, 5670000000, 8680000000, 13200000000], 450000000],
+    "Meat Warehouse": [[10000000, 25000000, 47600000, 81400000, 132000000, 208000000, 322000000, 493000000, 750000000], 23000000],
+    "Mechanic Shop": [[5410000, 13500000, 25700000, 43900000, 71300000, 112000000, 174000000, 266000000, 405000000], 12500000],
+    "Mining Corporation": [[218000000, 544000000, 1030000000, 1770000000, 2870000000, 4520000000, 7000000000, 10700000000, 16300000000], 530000000],
+    "Music Store": [[11600000, 29000000, 55200000, 94400000, 153000000, 241000000, 374000000, 572000000, 870000000], 25000000],
+    "Nightclub": [[17400000, 43400000, 82500000, 141000000, 229000000, 361000000, 558000000, 855000000, 1300000000], 34000000],
+    "Oil Rig": [[382000000, 955000000, 1810000000, 3100000000, 5040000000, 7940000000, 12300000000, 18800000000, 28600000000], 1050000000],
+    "Private Security Firm": [[109000000, 274000000, 520000000, 890000000, 1440000000, 2280000000, 3520000000, 5390000000, 8200000000], 300000000],
+    "Property Broker": [[4210000, 10500000, 20000000, 34200000, 55500000, 87400000, 135000000, 207000000, 315000000], 8500000],
+    "Pub": [[5740000, 14400000, 27300000, 46700000, 75700000, 119000000, 185000000, 283000000, 430000000], 13000000],
+    "Restaurant": [[4470000, 11200000, 21200000, 36300000, 59000000, 93000000, 144000000, 220000000, 335000000], 11000000],
+    "Software Corporation": [[9150000, 22900000, 43400000, 74300000, 121000000, 190000000, 294000000, 451000000, 685000000], 17000000],
+    "Sweet Shop": [[3000000, 7510000, 14300000, 24400000, 39600000, 62400000, 96700000, 148000000, 225000000], 6500000],
+    "Television Network": [[311000000, 778000000, 1480000000, 2530000000, 4100000000, 6470000000, 10000000000, 15300000000, 23300000000], 770000000],
+    "Theater": [[15400000, 38400000, 72900000, 125000000, 203000000, 319000000, 494000000, 756000000, 1150000000], 23000000],
+    "Toy Shop": [[8950000, 22400000, 42500000, 72700000, 118000000, 186000000, 288000000, 441000000, 670000000], 15500000],
+    "Zoo": [[45400000, 114000000, 216000000, 369000000, 599000000, 944000000, 1460000000, 2240000000, 3400000000], 75000000]
   };
   var TYPE_ALIASES = { "cruise line agency": "Cruise Line", "fireworks stand": "Firework Stand" };
 
@@ -579,9 +588,13 @@ a.go { font-weight: 500; white-space: nowrap; }
     if (name !== "api" && name !== "manual" && name !== "thresholds") name = "api";
     activeTab = name;
     if (name === "api" || name === "manual") lastCalcTab = name;
-    ["api", "manual", "thresholds"].forEach(function (t) {
-      $("tab-" + t).setAttribute("aria-selected", String(t === name));
-      $("tab-" + t).querySelector(".tick").textContent = t === name ? "✓" : "";
+    var calc = name !== "thresholds";
+    $("tab-thresholds").setAttribute("aria-selected", String(!calc));
+    $("tab-calc").setAttribute("aria-selected", String(calc));
+    $("panel-thresholds").hidden = calc;
+    $("panel-calc").hidden = !calc;
+    ["api", "manual"].forEach(function (t) {
+      $("sub-" + t).setAttribute("aria-checked", String(t === name));
       $("panel-" + t).hidden = t !== name;
     });
     $("mainGrid").classList.toggle("wide", name === "thresholds");
@@ -597,8 +610,9 @@ a.go { font-weight: 500; white-space: nowrap; }
       render();
     }
   }
-  $("tab-manual").addEventListener("click", function () { showTab("manual"); });
-  $("tab-api").addEventListener("click", function () { showTab("api"); });
+  $("tab-calc").addEventListener("click", function () { showTab(lastCalcTab); });
+  $("sub-manual").addEventListener("click", function () { showTab("manual"); });
+  $("sub-api").addEventListener("click", function () { showTab("api"); });
   $("tab-thresholds").addEventListener("click", function () { showTab("thresholds"); });
 
   // ---------- manual mode ----------
@@ -1170,7 +1184,7 @@ a.go { font-weight: 500; white-space: nowrap; }
   $("mSell").value = "";
   $("mVault").value = "";
   try { var saved = localStorage.getItem(STORE_KEY); if (saved) { $("apiKey").value = saved; $("rememberKey").checked = true; } } catch (e) {}
-  var startTab = "api";
+  var startTab = "thresholds";
   try {
     var savedTab = localStorage.getItem(TAB_KEY);
     if (savedTab === "manual" || savedTab === "thresholds" || savedTab === "api") startTab = savedTab;
